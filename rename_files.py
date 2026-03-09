@@ -1,11 +1,14 @@
 import os
 import sys
 from pathlib import Path
+import re
 
 
 def rename_files_with_prefix(folder_path, prefix_number):
     """
     Rename files in a folder by adding a prefix if not already present.
+    Files that already start with a pattern of the form ``W<digits>_`` will be left untouched
+    even if the supplied prefix number differs.
     
     Args:
         folder_path (str): Path to the folder containing files to rename
@@ -24,6 +27,7 @@ def rename_files_with_prefix(folder_path, prefix_number):
     renamed_count = 0
     skipped_count = 0
     
+
     for filename in files:
         file_path = os.path.join(folder_path, filename)
         
@@ -31,13 +35,15 @@ def rename_files_with_prefix(folder_path, prefix_number):
         if os.path.isdir(file_path):
             continue
         
-        # Check if file already has the prefix
-        if filename.startswith(prefix):
-            print(f"⊘ Skipped: {filename} (already has prefix)")
+        # Skip files that already have any W<digits>_ prefix
+        if re.match(r'^W\d+_', filename):
+            # If the existing prefix matches the desired one, indicate skipped for having correct prefix;
+            # otherwise still skip since we never rename files with any prefix.
+            print(f"⊘ Skipped: {filename} (already has W<Number>_ prefix)")
             skipped_count += 1
             continue
         
-        # Create new filename with prefix
+        # Otherwise file does not have a prefix, add the desired prefix
         new_filename = prefix + filename
         new_file_path = os.path.join(folder_path, new_filename)
         
